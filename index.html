@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MotoManual">
+  <meta name="theme-color" content="#1c1f26">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <title>MotoManual Finder</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #111317;
+      color: #f0f2f5;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 460px;
+      background: #1c1f26;
+      padding: 22px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    h1 {
+      font-size: 1.35rem;
+      margin: 0 0 6px;
+    }
+    p.sub {
+      color: #9aa3b2;
+      font-size: 0.9rem;
+      margin: 0 0 16px;
+    }
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #12141a;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid #303542;
+      margin-bottom: 12px;
+    }
+    .segmented button {
+      padding: 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #aeb6c4;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .segmented button.active {
+      background: #f97316;
+      color: #fff;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: #aeb6c4;
+      margin: 12px 0 5px;
+    }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid #303542;
+      background: #12141a;
+      color: #fff;
+      font-size: 1rem;
+    }
+    input:focus {
+      outline: none;
+      border-color: #f97316;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      border: 1px solid #323746;
+      background: #252933;
+      color: #d6dce6;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip:hover {
+      border-color: #f97316;
+    }
+    .chip.selected {
+      background: #f97316;
+      border-color: #f97316;
+      color: #fff;
+      font-weight: 600;
+    }
+    button.main {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: #f97316;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .results {
+      margin-top: 20px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card {
+      display: block;
+      text-decoration: none;
+      background: #252933;
+      border: 1px solid #323746;
+      border-radius: 12px;
+      padding: 13px 14px;
+      color: #f0f2f5;
+    }
+    .card strong {
+      display: block;
+      font-size: 0.95rem;
+      color: #fb923c;
+      margin-bottom: 3px;
+    }
+    .card span {
+      font-size: 0.82rem;
+      color: #aeb6c4;
+    }
+    .history-section {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #2e3340;
+    }
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .history-head h2 {
+      font-size: 0.95rem;
+      margin: 0;
+      color: #e2e8f0;
+    }
+    .history-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      background: #252933;
+      border: 1px solid #323746;
+      color: #d6dce6;
+      font-size: 0.76rem;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      border-color: #f97316;
+    }
+    .clear-btn {
+      background: transparent;
+      border: none;
+      color: #9aa3b2;
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 4px 2px;
+    }
+    .status-msg {
+      min-height: 18px;
+      font-size: 0.78rem;
+      color: #fb923c;
+      margin-bottom: 8px;
+    }
+    .history-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 440px) {
+      .history-grid { grid-template-columns: 1fr; }
+    }
+    .history-col h3 {
+      font-size: 0.82rem;
+      color: #fb923c;
+      margin: 0 0 8px;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .history-item {
+      text-align: left;
+      background: #14171d;
+      border: 1px solid #2b303d;
+      border-radius: 10px;
+      padding: 9px 11px;
+      color: #e2e8f0;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .history-item small {
+      display: block;
+      color: #9aa3b2;
+      font-size: 0.74rem;
+    }
+    .empty {
+      color: #6b7280;
+      font-size: 0.8rem;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>🔧 MotoManual Finder</h1>
+    <p class="sub">Szybkie szukanie serwisówek do motocykli i quadów</p>
+
+    <div class="segmented" role="tablist" aria-label="Typ pojazdu">
+      <button type="button" id="btn-moto" class="active" onclick="setVehicleType('moto')">🏍️ Motocykl</button>
+      <button type="button" id="btn-quad" onclick="setVehicleType('quad')">🛞 Quad / ATV</button>
+    </div>
+
+    <label for="brand">Marka</label>
+    <input id="brand" type="text" list="brand-list" placeholder="np. Suzuki, Yamaha, Honda" oninput="renderModelHints()">
+    <datalist id="brand-list"></datalist>
+    <div class="chips" id="brand-chips"></div>
+
+    <label for="model">Model (oznaczenie producenta)</label>
+    <input id="model" type="text" list="model-list" placeholder="np. GSX-R750, MT-07, CRF450R" oninput="renderGenHints()">
+    <datalist id="model-list"></datalist>
+    <div class="chips" id="model-chips"></div>
+
+    <label for="gen-chips">Kod generacji / podwozia (opcjonalnie)</label>
+    <div class="chips" id="gen-chips"></div>
+
+    <label for="year">Rocznik</label>
+    <input id="year" type="number" placeholder="np. 2018" min="1960" max="2030">
+
+    <button class="main" type="button" onclick="generateLinks()">Generuj linki wyszukiwania</button>
+
+    <div class="results" id="results"></div>
+
+    <section class="history-section">
+      <div class="history-head">
+        <h2>Ostatnie wyszukiwania</h2>
+        <div class="history-actions">
+          <button class="mini-btn" type="button" onclick="exportHistoryJson()">Eksport JSON</button>
+          <button class="mini-btn" type="button" onclick="triggerImportJson()">Import JSON</button>
+          <button class="clear-btn" type="button" onclick="clearHistory()">Wyczyść</button>
+        </div>
+      </div>
+      <input id="import-file" type="file" accept=".json,application/json" style="display:none" onchange="handleImportJson(event)">
+      <div class="status-msg" id="status-msg" role="status" aria-live="polite"></div>
+      <div class="history-grid">
+        <div class="history-col">
+          <h3>🏍️ Motocykle</h3>
+          <div class="history-list" id="history-moto"></div>
+        </div>
+        <div class="history-col">
+          <h3>🛞 Quady / ATV</h3>
+          <div class="history-list" id="history-quad"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "motomanual_history_v1";
+    const MAX_PER_CATEGORY = 6;
+
+    const CATALOG = {
+      moto: {
+        "Suzuki": {
+          "GSX-R600": ["K4/K5", "K6/K7", "K8–L0", "L1+"],
+          "GSX-R750": ["K4/K5", "K6/K7", "K8–L0", "L1+"],
+          "GSX-R1000": ["K5/K6", "K7/K8", "L0–L6", "L7+"],
+          "SV650": ["1999–2002", "WVBY", "WCX0/WCX1"],
+          "GSR600": ["B9"],
+          "GSR750": ["C5"],
+          "DL650 V-Strom": ["K4–L1", "L2–L6", "L7+"],
+          "DL1000 V-Strom": ["WVBS", "DD"],
+          "DR-Z400SM": ["SK43A"]
+        },
+        "Yamaha": {
+          "MT-07": ["RM04", "RM17/RM18", "RM33/RM41"],
+          "MT-09": ["RN29", "RN43", "RN69", "RN82"],
+          "YZF-R6": ["RJ09", "RJ15", "BN6"],
+          "YZF-R1": ["RN12", "RN19", "RN22", "RN32", "RN65"],
+          "FZ6": ["RJ07", "RJ14"],
+          "FZ8": ["RN25"],
+          "XT660Z Tenere": ["DM02"],
+          "Tracer 900": ["RN57"],
+          "XJR1300": ["RP02", "RP19"]
+        },
+        "Honda": {
+          "CBR600RR": ["PC37", "PC40"],
+          "CBR1000RR": ["SC57", "SC59", "SC77", "SC82"],
+          "CB600F Hornet": ["PC36", "PC41"],
+          "CB650R": ["RH02"],
+          "CRF450R": ["2009–2012", "2013–2016", "2017–2020", "2021+"],
+          "CRF250L": ["MD38", "MD44"],
+          "XL700V Transalp": ["RD13/RD15"],
+          "NC750X": ["RC72", "RC90", "RH09"],
+          "VFR800": ["RC46", "RC79"]
+        },
+        "Kawasaki": {
+          "ZX-6R": ["636 C", "636 E/F", "636 G"],
+          "ZX-10R": ["04/05", "08/10", "11–15", "16–20", "21+"],
+          "Z650": ["ER650H"],
+          "Z750": ["ZR750J", "ZR750L"],
+          "Z900": ["ZR900B", "ZR900F"],
+          "ER-6n": ["ER650A", "ER650C", "ER650E"],
+          "Versys 650": ["LE650A", "LE650C", "LE650E"],
+          "KLR650": ["Gen 1", "Gen 2", "Gen 3"]
+        },
+        "BMW": {
+          "R1200GS": ["K25", "K50"],
+          "R1250GS": ["K50"],
+          "F800GS": ["K72"],
+          "F850GS": ["K81"],
+          "S1000RR": ["K46", "K67"],
+          "F900R": ["K83"],
+          "R nineT": ["K21"]
+        },
+        "KTM": {
+          "390 Duke": ["2013–2016", "2017–2023", "2024+"],
+          "690 SMC R": ["2008–2011", "2012–2018", "2019+"],
+          "790 Duke": ["2018–2020"],
+          "890 Adventure": ["2021–2022", "2023+"],
+          "1290 Super Duke R": ["Gen 1", "Gen 2", "Gen 3"],
+          "EXC-F 350": ["2012–2016", "2017–2019", "2020–2023"]
+        },
+        "Ducati": {
+          "Monster 821": ["2014–2017", "2018+"],
+          "Monster 1200": ["2014–2016", "2017+"],
+          "Panigale V2": ["2020+"],
+          "Panigale V4": ["2018–2021", "2022+"],
+          "Multistrada 1200": ["2010–2014", "2015–2017"],
+          "Hypermotard 950": ["2019+"]
+        },
+        "Triumph": {
+          "Street Triple 675": ["2007–2012", "2013–2016"],
+          "Street Triple 765": ["2017–2019", "2020–2022", "2023+"],
+          "Tiger 800": ["XC/XR 2011–2014", "2015–2020"],
+          "Tiger 900": ["2020–2023", "2024+"],
+          "Bonneville T120": ["2016+"],
+          "Speed Triple 1050": ["2005–2010", "2011–2015", "2016–2020"]
+        }
+      },
+      quad: {
+        "Yamaha": {
+          "YFM700R Raptor": ["2006–2012", "2013–2020", "2021+"],
+          "YFM350R Raptor": ["2004–2013"],
+          "YFM450 Grizzly": ["2007–2014", "2016+"],
+          "YFM700 Grizzly": ["2007–2013", "2014–2015", "2016+"],
+          "YFZ450R": ["2009–2013", "2014+"],
+          "YFM660R Raptor": ["2001–2005"],
+          "Kodiak 700": ["2016+"]
+        },
+        "Can-Am": {
+          "Outlander 570": ["G2L"],
+          "Outlander 650": ["G2", "G2L", "G3L"],
+          "Outlander 850": ["G2"],
+          "Outlander 1000R": ["G2", "G3"],
+          "Renegade 850": ["G2"],
+          "Renegade 1000R": ["G2"]
+        },
+        "Polaris": {
+          "Sportsman 570": ["2014–2020", "2021+"],
+          "Sportsman 850": ["XP", "SP"],
+          "Sportsman 1000 XP": ["2015+"],
+          "Scrambler 850": ["2013+"],
+          "Scrambler 1000 XP": ["2014+"]
+        },
+        "Honda": {
+          "TRX450R": ["2004–2005", "2006–2014"],
+          "TRX400EX": ["1999–2004", "2005–2014"],
+          "TRX420 Rancher": ["2007–2013", "2014–2019", "2020+"],
+          "TRX500 Foreman": ["2005–2011", "2012–2019"],
+          "TRX250X": ["2009+"]
+        },
+        "Suzuki": {
+          "LT-Z400 QuadSport": ["K3/K4", "K5–K8", "L0+"],
+          "LT-A750X KingQuad": ["2008–2018", "2019+"],
+          "LT-A500X KingQuad": ["2011+"],
+          "LT-R450 QuadRacer": ["2006–2009"]
+        },
+        "Kawasaki": {
+          "KFX450R": ["2008–2014"],
+          "KFX700": ["2004–2009"],
+          "Brute Force 750": ["2005–2011", "2012–2021", "2022+"]
+        },
+        "CFMoto": {
+          "CForce 450L": ["2016–2020", "2021+"],
+          "CForce 520L": ["2018+"],
+          "CForce 625": ["2020+"],
+          "CForce 850 XC": ["2018+"],
+          "CForce 1000": ["2019+"]
+        },
+        "Arctic Cat": {
+          "Alterra 700": ["2016+"],
+          "MudPro 700": ["2009–2017"],
+          "DVX 400": ["2004–2008"]
+        }
+      }
+    };
+
+    let vehicleType = "moto";
+    let selectedGen = "";
+
+    function setStatus(message) {
+      document.getElementById("status-msg").textContent = message || "";
+    }
+
+    function setVehicleType(type) {
+      vehicleType = type;
+      selectedGen = "";
+      document.getElementById("btn-moto").classList.toggle("active", type === "moto");
+      document.getElementById("btn-quad").classList.toggle("active", type === "quad");
+
+      const modelInput = document.getElementById("model");
+      modelInput.placeholder = type === "moto"
+        ? "np. GSX-R750, MT-07, CRF450R"
+        : "np. YFM700R Raptor, Outlander 650, LT-Z400";
+
+      renderBrandHints();
+      renderModelHints();
+      renderGenHints();
+    }
+
+    function renderBrandHints() {
+      const brands = Object.keys(CATALOG[vehicleType]);
+      const datalist = document.getElementById("brand-list");
+      const chips = document.getElementById("brand-chips");
+
+      datalist.innerHTML = brands.map(b => `<option value="${b}">`).join("");
+      chips.innerHTML = "";
+
+      brands.forEach(brand => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = brand;
+        btn.onclick = () => {
+          document.getElementById("brand").value = brand;
+          selectedGen = "";
+          renderModelHints();
+          renderGenHints();
+          document.getElementById("model").focus();
+        };
+        chips.appendChild(btn);
+      });
+    }
+
+    function findBrandMap(brandInput) {
+      const map = CATALOG[vehicleType];
+      const normalized = (brandInput || "").trim().toLowerCase();
+      if (!normalized) return null;
+      const exactKey = Object.keys(map).find(k => k.toLowerCase() === normalized);
+      if (exactKey) return map[exactKey];
+      const partialKey = Object.keys(map).find(k => k.toLowerCase().includes(normalized));
+      return partialKey ? map[partialKey] : null;
+    }
+
+    function renderModelHints() {
+      const brandVal = document.getElementById("brand").value;
+      const brandMap = findBrandMap(brandVal);
+      const models = brandMap
+        ? Object.keys(brandMap)
+        : Object.values(CATALOG[vehicleType]).flatMap(m => Object.keys(m)).slice(0, 10);
+
+      const datalist = document.getElementById("model-list");
+      const chips = document.getElementById("model-chips");
+
+      datalist.innerHTML = models.map(m => `<option value="${m}">`).join("");
+      chips.innerHTML = "";
+
+      models.slice(0, 8).forEach(model => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = model;
+        btn.onclick = () => {
+          document.getElementById("model").value = model;
+          selectedGen = "";
+          renderGenHints();
+          document.getElementById("year").focus();
+        };
+        chips.appendChild(btn);
+      });
+    }
+
+    function findGenList(brandInput, modelInput) {
+      const modelNorm = (modelInput || "").trim().toLowerCase();
+      if (!modelNorm) return [];
+
+      const brandMap = findBrandMap(brandInput);
+      const pools = brandMap ? [brandMap] : Object.values(CATALOG[vehicleType]);
+
+      for (const pool of pools) {
+        const exactModel = Object.keys(pool).find(k => k.toLowerCase() === modelNorm);
+        if (exactModel) return pool[exactModel];
+        const partialModel = Object.keys(pool).find(k => k.toLowerCase().includes(modelNorm) || modelNorm.includes(k.toLowerCase()));
+        if (partialModel) return pool[partialModel];
+      }
+      return [];
+    }
+
+    function renderGenHints() {
+      const brandVal = document.getElementById("brand").value;
+      const modelVal = document.getElementById("model").value;
+      const gens = findGenList(brandVal, modelVal);
+      const container = document.getElementById("gen-chips");
+      container.innerHTML = "";
+
+      if (!gens.length) {
+        container.innerHTML = `<span class="empty">Wybierz model lub wpisz kod ręcznie w zapytaniu</span>`;
+        return;
+      }
+
+      gens.forEach(gen => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (selectedGen === gen ? " selected" : "");
+        btn.textContent = gen;
+        btn.onclick = () => {
+          selectedGen = selectedGen === gen ? "" : gen;
+          renderGenHints();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function buildModelQuery(model) {
+      if (!model) return "";
+      const compact = model.replace(/[\s-]+/g, "").toUpperCase();
+      const match = compact.match(/^([A-Z]{2,6}R?)(\d{2,4}[A-Z]*)$/);
+      if (match) {
+        const prefix = match[1];
+        const num = match[2];
+        const variants = [model, `${prefix}-${num}`, `${prefix} ${num}`, compact];
+        const unique = [...new Set(variants.map(v => v.trim()))];
+        return `(${unique.map(v => `"${v}"`).join(" OR ")})`;
+      }
+      return `"${model}"`;
+    }
+
+    function buildGenQuery(gen) {
+      if (!gen) return "";
+      const parts = gen.split(/[\/–-]/).map(s => s.trim()).filter(Boolean);
+      if (parts.length <= 1) return `"${gen}"`;
+      const unique = [...new Set([gen, ...parts])];
+      return `(${unique.map(v => `"${v}"`).join(" OR ")})`;
+    }
+
+    function sanitizeEntry(item, fallbackType) {
+      if (!item || typeof item !== "object") return null;
+      const type = item.type === "quad" || item.type === "moto" ? item.type : fallbackType;
+      const brand = typeof item.brand === "string" ? item.brand.trim() : "";
+      const model = typeof item.model === "string" ? item.model.trim() : "";
+      const gen = typeof item.gen === "string" ? item.gen.trim() : "";
+      const yearNum = item.year === "" || item.year === null || item.year === undefined
+        ? ""
+        : parseInt(item.year, 10);
+      const year = Number.isInteger(yearNum) && yearNum >= 1960 && yearNum <= 2030 ? yearNum : "";
+
+      if (!brand && !model) return null;
+      return { type, brand, model, gen, year };
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        const motoRaw = Array.isArray(parsed.moto) ? parsed.moto : [];
+        const quadRaw = Array.isArray(parsed.quad) ? parsed.quad : [];
+        return {
+          moto: motoRaw.map(i => sanitizeEntry(i, "moto")).filter(Boolean).slice(0, MAX_PER_CATEGORY),
+          quad: quadRaw.map(i => sanitizeEntry(i, "quad")).filter(Boolean).slice(0, MAX_PER_CATEGORY)
+        };
+      } catch {
+        return { moto: [], quad: [] };
+      }
+    }
+
+    function mergeBucket(existing, incoming, type) {
+      const combined = [...incoming, ...existing]
+        .map(item => sanitizeEntry(item, type))
+        .filter(Boolean);
+
+      const seen = new Set();
+      const deduped = [];
+      for (const item of combined) {
+        const key = `${item.brand.toLowerCase()}|${item.model.toLowerCase()}|${(item.gen || "").toLowerCase()}|${item.year}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          deduped.push(item);
+        }
+      }
+      return deduped.slice(0, MAX_PER_CATEGORY);
+    }
+
+    function saveToHistory(entry) {
+      const history = loadHistory();
+      history[entry.type] = mergeBucket(history[entry.type], [entry], entry.type);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+      renderHistory();
+    }
+
+    function clearHistory() {
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+      setStatus("Historia została wyczyszczona.");
+    }
+
+    function exportHistoryJson() {
+      const history = loadHistory();
+      const payload = {
+        app: "MotoManual Finder",
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        history
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const dateStr = new Date().toISOString().slice(0, 10);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `motomanual-history-${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      setStatus("Wyeksportowano historię do pliku JSON.");
+    }
+
+    function triggerImportJson() {
+      const input = document.getElementById("import-file");
+      input.value = "";
+      input.click();
+    }
+
+    function handleImportJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          const source = parsed && parsed.history && typeof parsed.history === "object"
+            ? parsed.history
+            : parsed;
+
+          if (!source || typeof source !== "object") {
+            setStatus("Nieprawidłowy format pliku JSON.");
+            return;
+          }
+
+          const incomingMoto = Array.isArray(source.moto) ? source.moto : [];
+          const incomingQuad = Array.isArray(source.quad) ? source.quad : [];
+
+          const current = loadHistory();
+          const merged = {
+            moto: mergeBucket(current.moto, incomingMoto, "moto"),
+            quad: mergeBucket(current.quad, incomingQuad, "quad")
+          };
+
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          renderHistory();
+
+          const validCount =
+            incomingMoto.map(i => sanitizeEntry(i, "moto")).filter(Boolean).length +
+            incomingQuad.map(i => sanitizeEntry(i, "quad")).filter(Boolean).length;
+
+          setStatus(`Zaimportowano ${validCount} wpisów do historii.`);
+        } catch {
+          setStatus("Nie udało się odczytać pliku JSON.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderHistory() {
+      const history = loadHistory();
+      renderHistoryBucket("history-moto", history.moto, "moto");
+      renderHistoryBucket("history-quad", history.quad, "quad");
+    }
+
+    function renderHistoryBucket(containerId, items, type) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+
+      if (!items.length) {
+        el.innerHTML = `<div class="empty">Brak zapisanych wpisów</div>`;
+        return;
+      }
+
+      items.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "history-item";
+        const title = [item.brand, item.model].filter(Boolean).join(" ") || "Bez nazwy";
+        const meta = [
+          item.gen ? `Kod: ${item.gen}` : null,
+          item.year ? `Rocznik ${item.year}` : "Dowolny rocznik"
+        ].filter(Boolean).join(" · ");
+        btn.innerHTML = `${escapeHtml(title)}<small>${escapeHtml(meta)}</small>`;
+        btn.onclick = () => {
+          setVehicleType(type);
+          document.getElementById("brand").value = item.brand || "";
+          renderModelHints();
+          document.getElementById("model").value = item.model || "";
+          selectedGen = item.gen || "";
+          renderGenHints();
+          document.getElementById("year").value = item.year || "";
+          generateLinks(false);
+        };
+        el.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function googleUrl(query) {
+      return "https://www.google.com/search?q=" + encodeURIComponent(query);
+    }
+
+    function generateLinks(shouldSave = true) {
+      const brand = document.getElementById("brand").value.trim();
+      const model = document.getElementById("model").value.trim();
+      const yearRaw = document.getElementById("year").value.trim();
+      const yearVal = yearRaw ? parseInt(yearRaw, 10) : NaN;
+
+      if (!brand && !model) {
+        alert("Wpisz przynajmniej markę lub model.");
+        return;
+      }
+
+      const typeHint = vehicleType === "quad" ? "(ATV OR quad)" : "motorcycle";
+      const brandPart = brand ? `"${brand}"` : "";
+      const modelPart = buildModelQuery(model);
+      const genPart = buildGenQuery(selectedGen);
+      const base = [brandPart, modelPart, genPart].filter(Boolean).join(" ");
+      const manualTerms = `("service manual" OR "workshop manual" OR "repair manual")`;
+      const resultsEl = document.getElementById("results");
+      resultsEl.innerHTML = "";
+
+      const links = [];
+
+      if (!isNaN(yearVal)) {
+        links.push({
+          title: `1. Dokładny rocznik (${yearVal}) – PDF`,
+          desc: "Szuka PDF dla wariantów oznaczenia, kodu generacji i wybranego roku.",
+          url: googleUrl(`${base} "${yearVal}" ${manualTerms} filetype:pdf`)
+        });
+
+        const yFrom = yearVal - 2;
+        const yTo = yearVal + 2;
+        links.push({
+          title: `2. Zbliżone roczniki (${yFrom}–${yTo}) – PDF`,
+          desc: "Często jedna serwisówka obejmuje kilka lat produkcji.",
+          url: googleUrl(`${base} ${yFrom}..${yTo} ${manualTerms} filetype:pdf`)
+        });
+      }
+
+      links.push({
+        title: "3. Dowolny rocznik dla modelu – PDF",
+        desc: "Pomija rok, jeśli dokładnie Twojego nie ma w sieci.",
+        url: googleUrl(`${base} ${typeHint} ${manualTerms} filetype:pdf`)
+      });
+
+      links.push({
+        title: "4. Popularne bazy i fora (darmowe źródła)",
+        desc: "ManualsLib, Archive.org, Manualzz oraz Reddit.",
+        url: googleUrl(`${base} ${isNaN(yearVal) ? "" : yearVal} ${manualTerms} (site:manualslib.com OR site:archive.org OR site:manualzz.com OR site:reddit.com)`)
+      });
+
+      links.forEach(item => {
+        const a = document.createElement("a");
+        a.className = "card";
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.innerHTML = `<strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.desc)}</span>`;
+        resultsEl.appendChild(a);
+      });
+
+      resultsEl.style.display = "flex";
+
+      if (shouldSave) {
+        saveToHistory({
+          type: vehicleType,
+          brand,
+          model,
+          gen: selectedGen,
+          year: isNaN(yearVal) ? "" : yearVal
+        });
+        setStatus("");
+      }
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
+    renderBrandHints();
+    renderModelHints();
+    renderGenHints();
+    renderHistory();
+  </script>
+</body>
+</html>
